@@ -24,6 +24,7 @@ import {
   Plus,
   RefreshCw,
   Rocket,
+  Send,
   Shield,
   ShieldAlert,
   Smartphone,
@@ -256,6 +257,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
   const [messagesError, setMessagesError] = useState<string | null>(null);
   const [messageFilter, setMessageFilter] = useState<'all' | MessageStatus>('all');
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
+
+  // Inline reply composer state
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replySubject, setReplySubject] = useState('');
+  const [replyMessage, setReplyMessage] = useState('');
+  const [isSendingReply, setIsSendingReply] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   // Seeding state
   const [isSeeding, setIsSeeding] = useState(false);
@@ -544,6 +552,85 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
     window.setTimeout(() => {
       setCopiedEmailId((prev) => (prev === id ? null : prev));
     }, 2000);
+  };
+
+  const handleOpenReply = (msg: ContactMessage) => {
+    if (replyingToId === msg.id) {
+      setReplyingToId(null);
+      setReplyError(null);
+      return;
+    }
+    setReplyingToId(msg.id);
+    setReplySubject(`Re: ${msg.service} - PPW DevStudio`);
+    setReplyMessage('');
+    setReplyError(null);
+  };
+
+  const handleCancelReply = () => {
+    setReplyingToId(null);
+    setReplySubject('');
+    setReplyMessage('');
+    setReplyError(null);
+  };
+
+  const handleSendReply = async (e: React.FormEvent, msg: ContactMessage) => {
+    e.preventDefault();
+    setReplyError(null);
+
+    const trimmedSubject = replySubject.trim();
+    const trimmedBody = replyMessage.trim();
+
+    if (!trimmedSubject) {
+      setReplyError('Please enter a subject.');
+      return;
+    }
+    if (!trimmedBody) {
+      setReplyError('Please enter a reply message.');
+      return;
+    }
+    if (!user) {
+      setReplyError('Please sign in again to send a reply.');
+      return;
+    }
+
+    setIsSendingReply(true);
+    try {
+      const idToken = await user.getIdToken();
+      const response = await fetch('/api/reply', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify({
+          to: msg.email,
+          subject: trimmedSubject,
+          message: trimmedBody,
+        }),
+      });
+
+      const contentType = response.headers.get('content-type') || '';
+      const data = contentType.includes('application/json') ? await response.json() : null;
+
+      if (!response.ok || !data?.success) {
+        const errorMessage =
+          data?.error ||
+          'Could not reach the email reply endpoint. Ensure this site is deployed on Vercel with /api/reply configured.';
+        throw new Error(errorMessage);
+      }
+
+      // Only mark message as replied in Firestore after email is sent successfully
+      await updateMessageStatus(msg.id, 'replied');
+      setMessages((prev) =>
+        prev.map((m) => (m.id === msg.id ? { ...m, status: 'replied', updatedAt: new Date() } : m))
+      );
+      handleCancelReply();
+      showNotice('success', `Reply sent to ${msg.email} and marked as replied.`);
+    } catch (err) {
+      setReplyError(formatReadableError(err));
+    } finally {
+      setIsSendingReply(false);
+    }
   };
 
   // ---------- Loading Auth State ----------
@@ -1294,15 +1381,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
                               Mark Replied
                             </button>
                           )}
-                          <a
-                            href={`mailto:${msg.email}?subject=${encodeURIComponent(
-                              `Re: ${msg.service} - PPW DevStudio`
-                            )}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0EA5E9] hover:bg-[#0284c7] text-white text-xs font-semibold"
+                          <button
+                            type="button"
+                            onClick={() => handleOpenReply(msg)}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                              replyingToId === msg.id
+                                ? 'bg-[#102A56] text-white'
+                                : 'bg-[#0EA5E9] hover:bg-[#0284c7] text-white'
+                            }`}
                           >
                             <Mail className="w-3.5 h-3.5" />
-                            <span>Reply</span>
-                          </a>
+                            <span>{replyingToId === msg.id ? 'Close Reply' : 'Reply'}</span>
+                          </button>
                         </div>
 
                         {isConfirming ? (
@@ -1332,6 +1422,93 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ onNavigate }) => {
                           </button>
                         )}
                       </div>
+
+                      {replyingToId === msg.id && (
+                        <form
+                          onSubmit={(e) => handleSendReply(e, msg)}
+                          className="mt-2 p-4 rounded-xl bg-slate-50 border border-sky-200 space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold text-[#102A56]">
+                              Reply to {msg.name} ({msg.email})
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleCancelReply}
+                              className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
+                              aria-label="Close reply box"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          {replyError && (
+                            <div className="flex items-start gap-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+                              <span>{replyError}</span>
+                            </div>
+                          )}
+
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-600">
+                              Subject
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              maxLength={200}
+                              value={replySubject}
+                              onChange={(e) => setReplySubject(e.target.value)}
+                              disabled={isSendingReply}
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-[#102A56] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/30 focus:border-[#0EA5E9] disabled:opacity-60"
+                            />
+                          </div>
+
+                          <div className="space-y-1">
+                            <label className="text-[11px] font-semibold text-slate-600">
+                              Message
+                            </label>
+                            <textarea
+                              required
+                              rows={4}
+                              maxLength={5000}
+                              placeholder="Write your reply..."
+                              value={replyMessage}
+                              onChange={(e) => setReplyMessage(e.target.value)}
+                              disabled={isSendingReply}
+                              className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm text-[#102A56] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/30 focus:border-[#0EA5E9] resize-y disabled:opacity-60"
+                            />
+                          </div>
+
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={handleCancelReply}
+                              disabled={isSendingReply}
+                              className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-60"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={isSendingReply}
+                              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gradient-to-r from-[#102A56] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-70"
+                            >
+                              {isSendingReply ? (
+                                <>
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                  <span>Sending...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Send className="w-3.5 h-3.5" />
+                                  <span>Send</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </form>
+                      )}
                     </div>
                   );
                 })}
