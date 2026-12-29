@@ -13,11 +13,14 @@ import {
   Layers
 } from 'lucide-react';
 
+import { PageId } from '../types';
+
 interface ClientSatisfactionProps {
   onOpenHireMe: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const ClientSatisfaction: React.FC<ClientSatisfactionProps> = ({ onOpenHireMe }) => {
+export const ClientSatisfaction: React.FC<ClientSatisfactionProps> = ({ onOpenHireMe, onNavigate }) => {
   const highlights = [
     {
       title: 'Client-Focused Approach',
@@ -77,7 +80,7 @@ export const ClientSatisfaction: React.FC<ClientSatisfactionProps> = ({ onOpenHi
   ];
 
   return (
-    <section id="satisfaction" className="py-20 lg:py-28 bg-[#FFFFFF] relative overflow-hidden border-t border-slate-100">
+    <section id="satisfaction" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#FFFFFF] relative overflow-hidden">
       {/* Background Subtle Ambience Glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-sky-50 via-slate-50/60 to-transparent rounded-full blur-3xl -z-10" />
@@ -204,7 +207,13 @@ export const ClientSatisfaction: React.FC<ClientSatisfactionProps> = ({ onOpenHi
                 </button>
 
                 <a
-                  href="#contact"
+                  href="#/contact"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('contact');
+                    }
+                  }}
                   className="w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 rounded-xl text-xs font-semibold text-[#102A56] bg-slate-100 hover:bg-slate-200 transition-colors"
                 >
                   Contact Form

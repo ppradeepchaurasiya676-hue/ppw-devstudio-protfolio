@@ -14,12 +14,14 @@ import {
   Globe
 } from 'lucide-react';
 import { BRAND_INFO } from '../data/portfolioData';
+import { PageId } from '../types';
 
 interface ExperienceProps {
   onOpenHireMe?: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const Experience: React.FC<ExperienceProps> = ({ onOpenHireMe }) => {
+export const Experience: React.FC<ExperienceProps> = ({ onOpenHireMe, onNavigate }) => {
   const highlightedSkills = [
     {
       name: 'Website Development',
@@ -60,7 +62,7 @@ export const Experience: React.FC<ExperienceProps> = ({ onOpenHireMe }) => {
   ];
 
   return (
-    <section id="experience" className="py-20 lg:py-28 bg-[#FFFFFF] relative overflow-hidden border-t border-slate-100">
+    <section id="experience" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#FFFFFF] relative overflow-hidden">
       {/* Background Subtle Ambience Glow */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <div className="absolute top-1/3 left-10 w-96 h-96 bg-sky-50/70 rounded-full blur-3xl -z-10" />
@@ -153,7 +155,13 @@ export const Experience: React.FC<ExperienceProps> = ({ onOpenHireMe }) => {
               {/* View Projects shortcut */}
               <div className="pt-2">
                 <a
-                  href="#projects"
+                  href="#/projects"
+                  onClick={(e) => {
+                    if (onNavigate) {
+                      e.preventDefault();
+                      onNavigate('projects');
+                    }
+                  }}
                   className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#102A56] hover:text-[#0EA5E9] transition-colors"
                 >
                   <span>Explore websites built during this experience</span>

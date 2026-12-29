@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, CheckCircle2, Sparkles, MapPin, Camera, Code2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Sparkles, MapPin, Code2, User, Briefcase, Layers, FolderKanban, HeartHandshake, Mail } from 'lucide-react';
 import { BRAND_INFO } from '../data/portfolioData';
+import { PageId } from '../types';
 import { PhotoAdjustments } from './PhotoUploadModal';
 
 interface HeroProps {
@@ -9,19 +10,32 @@ interface HeroProps {
   isCustomPhoto?: boolean;
   onOpenPhotoModal?: () => void;
   onOpenHireMe: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
   portraitUrl,
   adjustments = { zoom: 1, offsetY: 0, glowIntensity: 'medium' },
-  isCustomPhoto = false,
-  onOpenPhotoModal,
   onOpenHireMe,
+  onNavigate,
 }) => {
-  const scrollToProjects = () => {
-    const el = document.getElementById('projects');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const goToPage = (page: PageId) => {
+    if (onNavigate) {
+      onNavigate(page);
+    } else {
+      window.location.hash = page === 'home' ? '#/' : `#/${page}`;
+    }
   };
+
+  const pageLinks: { id: PageId; title: string; subtitle: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'about', title: 'About Me', subtitle: 'Background & workflow', icon: User },
+    { id: 'services', title: 'Services', subtitle: 'Web, AI & analytics', icon: Layers },
+    { id: 'skills', title: 'Skills', subtitle: 'Core technologies', icon: Code2 },
+    { id: 'experience', title: 'Experience', subtitle: '1 year in web dev', icon: Briefcase },
+    { id: 'projects', title: 'Projects', subtitle: 'Live client websites', icon: FolderKanban },
+    { id: 'satisfaction', title: 'Satisfaction', subtitle: 'Quality standards', icon: HeartHandshake },
+    { id: 'contact', title: 'Contact', subtitle: 'Start a conversation', icon: Mail },
+  ];
 
   const glowStyles = {
     soft: 'from-[#0EA5E9]/20 via-sky-300/15 to-transparent blur-2xl',
@@ -102,11 +116,11 @@ export const Hero: React.FC<HeroProps> = ({
             {/* Action Buttons: View Projects & Hire Me */}
             <div className="flex flex-wrap items-center gap-4 pt-2 w-full sm:w-auto">
               <button
-                onClick={scrollToProjects}
+                onClick={() => goToPage('projects')}
                 className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-[#102A56] via-[#163870] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer active:scale-98"
               >
                 <span>View Projects</span>
-                <ArrowDown className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </button>
 
               <button
@@ -198,6 +212,50 @@ export const Hero: React.FC<HeroProps> = ({
 
           </div>
 
+        </div>
+
+        {/* Explore Dedicated Pages Strip */}
+        <div className="mt-16 pt-10 border-t border-slate-200/70">
+          <div className="flex items-center justify-between mb-6">
+            <span className="text-xs font-bold uppercase tracking-widest text-[#0EA5E9]">
+              Explore Portfolio Pages
+            </span>
+            <span className="text-xs text-slate-400 hidden sm:inline">
+              Select any page to view full details
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+            {pageLinks.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.id}
+                  href={`#/${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goToPage(item.id);
+                  }}
+                  className="group bg-white rounded-xl p-4 border border-slate-200/80 hover:border-[#0EA5E9]/50 hover:shadow-md transition-all duration-200 flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="w-8 h-8 rounded-lg bg-sky-50 text-[#0EA5E9] group-hover:bg-[#102A56] group-hover:text-white flex items-center justify-center transition-colors">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0EA5E9] transition-colors" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-bold text-[#102A56] group-hover:text-[#0EA5E9] transition-colors">
+                      {item.title}
+                    </div>
+                    <div className="text-[11px] text-slate-500 leading-snug">
+                      {item.subtitle}
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

@@ -2,11 +2,14 @@ import React from 'react';
 import { Code2, Layout, Sparkles, BarChart3, ArrowRight, Check } from 'lucide-react';
 import { SERVICES } from '../data/portfolioData';
 
+import { PageId } from '../types';
+
 interface ServicesProps {
   onSelectService: (serviceName: string) => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
+export const Services: React.FC<ServicesProps> = ({ onSelectService, onNavigate }) => {
   const getIcon = (name: string) => {
     switch (name) {
       case 'Code2':
@@ -24,14 +27,15 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
 
   const handleInquire = (title: string) => {
     onSelectService(title);
-    const contactSection = document.getElementById('contact');
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' });
+    if (onNavigate) {
+      onNavigate('contact');
+    } else {
+      window.location.hash = '#/contact';
     }
   };
 
   return (
-    <section id="services" className="py-20 lg:py-28 bg-[#F8FAFC] relative">
+    <section id="services" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#F8FAFC] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

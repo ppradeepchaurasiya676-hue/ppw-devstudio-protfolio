@@ -66,7 +66,7 @@ export const Skills: React.FC = () => {
   };
 
   return (
-    <section id="skills" className="py-20 lg:py-28 bg-[#FFFFFF] relative border-t border-slate-100">
+    <section id="skills" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#FFFFFF] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}

@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
@@ -17,12 +17,46 @@ import { Footer } from './components/Footer';
 import { PhotoUploadModal, PhotoAdjustments } from './components/PhotoUploadModal';
 import { HireMeModal } from './components/HireMeModal';
 import { defaultPortrait } from './data/portfolioData';
+import { PageId } from './types';
 import { Analytics } from '@vercel/analytics/react';
 
 const STORAGE_KEY_PHOTO = 'ppw_portrait_photo_v3';
 const STORAGE_KEY_ADJUSTMENTS = 'ppw_portrait_adjustments_v3';
 
+const VALID_PAGES: PageId[] = [
+  'home',
+  'about',
+  'services',
+  'skills',
+  'experience',
+  'projects',
+  'satisfaction',
+  'contact',
+];
+
+const PAGE_TITLES: Record<PageId, string> = {
+  home: 'PPW DevStudio | Pradeep Kumar - Web Developer Portfolio',
+  about: 'About Me | PPW DevStudio',
+  services: 'Services | PPW DevStudio',
+  skills: 'Skills & Technologies | PPW DevStudio',
+  experience: 'Experience | PPW DevStudio',
+  projects: 'Featured Projects | PPW DevStudio',
+  satisfaction: 'Client Satisfaction | PPW DevStudio',
+  contact: 'Contact | PPW DevStudio',
+};
+
+function parsePageFromHash(hash: string): PageId {
+  const cleaned = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+  if (VALID_PAGES.includes(cleaned as PageId)) {
+    return cleaned as PageId;
+  }
+  return 'home';
+}
+
 export default function App() {
+  const [currentPage, setCurrentPage] = useState<PageId>(() =>
+    parsePageFromHash(window.location.hash)
+  );
   const [portraitUrl, setPortraitUrl] = useState<string>(defaultPortrait);
   const [isCustomPhoto, setIsCustomPhoto] = useState<boolean>(false);
   const [adjustments, setAdjustments] = useState<PhotoAdjustments>({
@@ -35,6 +69,31 @@ export default function App() {
   const [isHireMeModalOpen, setIsHireMeModalOpen] = useState<boolean>(false);
   const [selectedService, setSelectedService] = useState<string>('Website Development');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Keep page state synced with browser Back/Forward and hash changes
+  useEffect(() => {
+    const handleHashChange = () => {
+      setCurrentPage(parsePageFromHash(window.location.hash));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  // Update browser tab title for the active page
+  useEffect(() => {
+    document.title = PAGE_TITLES[currentPage];
+  }, [currentPage]);
+
+  const navigateTo = useCallback((page: PageId) => {
+    const targetHash = page === 'home' ? '#/' : `#/${page}`;
+    setCurrentPage(page);
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   // Load persisted photo & adjustments on mount
   useEffect(() => {
@@ -74,7 +133,6 @@ export default function App() {
       showToast('Your personal photograph has been updated and applied to the hero section!');
     } catch (err) {
       console.error('Error saving photo to localStorage:', err);
-      // Still apply to memory
       setPortraitUrl(newPhotoUrl);
       if (newAdjustments) setAdjustments(newAdjustments);
       setIsCustomPhoto(true);
@@ -103,8 +161,39 @@ export default function App() {
     setSelectedService(serviceName);
   };
 
+  const renderPage = () => {
+    switch (currentPage) {
+      case 'about':
+        return <About onOpenHireMe={() => setIsHireMeModalOpen(true)} onNavigate={navigateTo} />;
+      case 'services':
+        return <Services onSelectService={handleSelectService} onNavigate={navigateTo} />;
+      case 'skills':
+        return <Skills />;
+      case 'experience':
+        return <Experience onOpenHireMe={() => setIsHireMeModalOpen(true)} onNavigate={navigateTo} />;
+      case 'projects':
+        return <Projects onOpenHireMe={() => setIsHireMeModalOpen(true)} onNavigate={navigateTo} />;
+      case 'satisfaction':
+        return <ClientSatisfaction onOpenHireMe={() => setIsHireMeModalOpen(true)} onNavigate={navigateTo} />;
+      case 'contact':
+        return <Contact selectedService={selectedService} />;
+      case 'home':
+      default:
+        return (
+          <Hero
+            portraitUrl={portraitUrl}
+            adjustments={adjustments}
+            isCustomPhoto={isCustomPhoto}
+            onOpenPhotoModal={() => setIsPhotoModalOpen(true)}
+            onOpenHireMe={() => setIsHireMeModalOpen(true)}
+            onNavigate={navigateTo}
+          />
+        );
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#102A56] font-['Plus_Jakarta_Sans',sans-serif] relative selection:bg-[#0EA5E9]/20 selection:text-[#102A56]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#102A56] font-['Plus_Jakarta_Sans',sans-serif] relative selection:bg-[#0EA5E9]/20 selection:text-[#102A56]">
       {/* Top Notification Toast */}
       {toastMessage && (
         <div className="fixed top-20 right-6 z-50 bg-[#102A56] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-sky-400/40 flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -114,43 +203,19 @@ export default function App() {
       )}
 
       {/* Navigation Bar */}
-      <Navbar onOpenHireMe={() => setIsHireMeModalOpen(true)} />
+      <Navbar
+        currentPage={currentPage}
+        onNavigate={navigateTo}
+        onOpenHireMe={() => setIsHireMeModalOpen(true)}
+      />
 
-      {/* Main Sections */}
-      <main>
-        {/* Hero Section */}
-        <Hero
-          portraitUrl={portraitUrl}
-          adjustments={adjustments}
-          isCustomPhoto={isCustomPhoto}
-          onOpenPhotoModal={() => setIsPhotoModalOpen(true)}
-          onOpenHireMe={() => setIsHireMeModalOpen(true)}
-        />
-
-        {/* About Section */}
-        <About onOpenHireMe={() => setIsHireMeModalOpen(true)} />
-
-        {/* Services Section */}
-        <Services onSelectService={handleSelectService} />
-
-        {/* Skills Section */}
-        <Skills />
-
-        {/* Experience Section */}
-        <Experience onOpenHireMe={() => setIsHireMeModalOpen(true)} />
-
-        {/* Featured Projects Section */}
-        <Projects onOpenHireMe={() => setIsHireMeModalOpen(true)} />
-
-        {/* Client Satisfaction Section */}
-        <ClientSatisfaction onOpenHireMe={() => setIsHireMeModalOpen(true)} />
-
-        {/* Contact Section */}
-        <Contact selectedService={selectedService} />
+      {/* Active Page Content */}
+      <main key={currentPage} className="flex-1 animate-in fade-in duration-300">
+        {renderPage()}
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer onNavigate={navigateTo} />
 
       {/* Photo Upload & Framing Modal */}
       <PhotoUploadModal

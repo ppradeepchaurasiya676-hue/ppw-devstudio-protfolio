@@ -1,3 +1,13 @@
+export type PageId =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'skills'
+  | 'experience'
+  | 'projects'
+  | 'satisfaction'
+  | 'contact';
+
 export interface Project {
   id: string;
   name: string;

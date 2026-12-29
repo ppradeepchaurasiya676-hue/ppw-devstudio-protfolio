@@ -2,15 +2,18 @@ import React, { useState } from 'react';
 import { ArrowRight, CheckCircle, Code, Cpu, Smartphone, BarChart3, ChevronDown, ChevronUp, Sparkles, UserCheck } from 'lucide-react';
 import { BRAND_INFO, WORK_PROCESS } from '../data/portfolioData';
 
+import { PageId } from '../types';
+
 interface AboutProps {
   onOpenHireMe: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const About: React.FC<AboutProps> = ({ onOpenHireMe }) => {
+export const About: React.FC<AboutProps> = ({ onOpenHireMe, onNavigate }) => {
   const [showFullDetails, setShowFullDetails] = useState(false);
 
   return (
-    <section id="about" className="py-20 lg:py-28 bg-[#FFFFFF] relative border-t border-slate-100">
+    <section id="about" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#FFFFFF] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -130,7 +133,13 @@ export const About: React.FC<AboutProps> = ({ onOpenHireMe }) => {
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <a
-                    href="#projects"
+                    href="#/projects"
+                    onClick={(e) => {
+                      if (onNavigate) {
+                        e.preventDefault();
+                        onNavigate('projects');
+                      }
+                    }}
                     className="text-xs font-semibold text-[#0EA5E9] hover:underline"
                   >
                     Explore Featured Work →

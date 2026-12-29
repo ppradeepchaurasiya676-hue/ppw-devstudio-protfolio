@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import { Eye, ExternalLink, Sparkles, ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
-import { Project } from '../types';
+import { Project, PageId } from '../types';
 import { ProjectModal } from './ProjectModal';
 
 interface ProjectsProps {
   onOpenHireMe: () => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const Projects: React.FC<ProjectsProps> = ({ onOpenHireMe }) => {
+export const Projects: React.FC<ProjectsProps> = ({ onOpenHireMe, onNavigate }) => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -17,16 +18,17 @@ export const Projects: React.FC<ProjectsProps> = ({ onOpenHireMe }) => {
     setIsModalOpen(true);
   };
 
-  const scrollToContact = (e: React.MouseEvent) => {
+  const goToContact = (e: React.MouseEvent) => {
     e.preventDefault();
-    const el = document.getElementById('contact');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (onNavigate) {
+      onNavigate('contact');
+    } else {
+      window.location.hash = '#/contact';
     }
   };
 
   return (
-    <section id="projects" className="py-20 lg:py-28 bg-[#F8FAFC] relative border-t border-slate-100">
+    <section id="projects" className="min-h-[calc(100vh-160px)] pt-28 pb-20 lg:pt-36 lg:pb-28 bg-[#F8FAFC] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -182,8 +184,8 @@ export const Projects: React.FC<ProjectsProps> = ({ onOpenHireMe }) => {
 
               <div className="pt-2">
                 <a
-                  href="#contact"
-                  onClick={scrollToContact}
+                  href="#/contact"
+                  onClick={goToContact}
                   className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-sm font-bold text-[#102A56] bg-white hover:bg-sky-50 hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer shadow-md"
                 >
                   <span>Let's Work Together</span>
