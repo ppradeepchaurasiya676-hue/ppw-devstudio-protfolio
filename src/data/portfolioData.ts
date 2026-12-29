@@ -22,7 +22,7 @@ export const BRAND_INFO = {
   whatsappUrl: 'https://wa.me/917654224826?text=Hi%20Pradeep,%20I%20saw%20your%20portfolio%20at%20PPW%20DevStudio%20and%20would%20like%20to%20discuss%20a%20project!',
   githubUrl: 'https://github.com',
   linkedinUrl: 'https://www.linkedin.com/in/pradeep-kumar-957279398',
-  instagramUrl: 'https://www.instagram.com/pradeepk_2.0?srtk=MWQzcmg4NHN4czdpbw==',
+  instagramUrl: 'https://www.instagram.com/ppwdevstudio?avpt=enVobDJvNjR0MnJu',
   location: 'Bhabua, Bihar, India',
   availability: 'Available for freelance & full-time opportunities',
 };
