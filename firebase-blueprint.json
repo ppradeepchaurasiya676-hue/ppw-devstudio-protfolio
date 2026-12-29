@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio project item showcased on the public website and managed from the admin panel.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Project display title."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 180,
+          "description": "Short subtitle describing the project."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Category label shown on the card."
+        },
+        "designTheme": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Visual theme summary."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Concise summary shown on the project card."
+        },
+        "longDescription": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2500,
+          "description": "Detailed overview shown inside the inspection modal."
+        },
+        "thumbnail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Public HTTPS image URL or preset:<id> key referencing a bundled preview asset."
+        },
+        "technologies": {
+          "type": "array",
+          "description": "List of technologies used (max 12)."
+        },
+        "liveDemoUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Live deployed website URL (https:// or http://) or empty string."
+        },
+        "client": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Client or organization name."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Project delivery year."
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Project availability status label."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Key features and deliverables (max 12)."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order (integer between 0 and 1000)."
+        },
+        "isLiveUrlPending": {
+          "type": "boolean",
+          "description": "Whether the live URL is pending deployment."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the project record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "tagline",
+        "category",
+        "description",
+        "longDescription",
+        "thumbnail",
+        "technologies",
+        "liveDemoUrl",
+        "client",
+        "year",
+        "status",
+        "highlights",
+        "order",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "A service offering displayed on the Services page and managed from the admin panel.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Service title."
+        },
+        "shortDesc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Card description."
+        },
+        "fullDesc": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 2000,
+          "description": "Extended description of the service."
+        },
+        "iconName": {
+          "type": "string",
+          "enum": [
+            "Code2",
+            "Layout",
+            "Sparkles",
+            "BarChart3",
+            "Globe",
+            "Smartphone",
+            "Database",
+            "Rocket",
+            "Shield",
+            "Cpu",
+            "Palette",
+            "Layers"
+          ],
+          "description": "Lucide icon identifier."
+        },
+        "deliverables": {
+          "type": "array",
+          "description": "Service deliverable bullets (max 12)."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order (integer between 0 and 1000)."
+        },
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the admin who created the service record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "shortDesc",
+        "fullDesc",
+        "iconName",
+        "deliverables",
+        "order",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "A public inquiry submitted through the Contact page or Hire Me modal (contains PII, readable only by verified admin).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Sender full name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 150,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Sender email address."
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Selected service or project type."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000,
+          "description": "Message body."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["contact", "hire_me"],
+          "description": "Form origin."
+        },
+        "timeline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional requested timeline from Hire Me modal."
+        },
+        "budget": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional target budget label from Hire Me modal."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "read", "replied"],
+          "description": "Admin triage status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last status update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "service",
+        "message",
+        "source",
+        "status",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly readable portfolio projects. Writable only by the verified admin account."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Publicly readable services offered. Writable only by the verified admin account."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form and Hire Me submissions. Public create-only; read, status update, and delete restricted to the verified admin account."
+    }
+  }
+}

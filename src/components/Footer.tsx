@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUp, Sparkles, Mail, MessageSquare, Github, Linkedin, PhoneCall, Instagram } from 'lucide-react';
+import { ArrowUp, Mail, MessageSquare, Linkedin, PhoneCall, Instagram, Lock } from 'lucide-react';
 import { BRAND_INFO } from '../data/portfolioData';
 import { PageId } from '../types';
 
@@ -154,13 +154,25 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <span className="hidden sm:inline">Designed & engineered by Pradeep.</span>
           </div>
 
-          <button
-            onClick={scrollToTop}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer text-xs"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-2">
+            <a
+              href="/admin"
+              onClick={(e) => handleLinkClick(e, 'admin')}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer text-xs"
+              title="Admin Panel"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Admin</span>
+            </a>
+
+            <button
+              onClick={scrollToTop}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors cursor-pointer text-xs"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
       </div>

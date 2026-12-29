@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { Mail, MessageSquare, Send, Check, Copy, ExternalLink, Sparkles, MapPin, AlertCircle, PhoneCall } from 'lucide-react';
-import { BRAND_INFO, SERVICES } from '../data/portfolioData';
+import { Mail, MessageSquare, Send, Check, Copy, Sparkles, MapPin, AlertCircle, PhoneCall, Loader2 } from 'lucide-react';
+import { BRAND_INFO } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
+import { submitMessage } from '../lib/firestoreService';
 import { ContactFormData } from '../types';
 
 interface ContactProps {
@@ -8,6 +10,7 @@ interface ContactProps {
 }
 
 export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
+  const { services } = usePortfolioData();
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
     email: '',
@@ -38,7 +41,7 @@ export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
     return str.replace(/[\r\n]+/g, ' ').trim();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -58,10 +61,23 @@ export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      await submitMessage({
+        name: trimmedName,
+        email: trimmedEmail,
+        service: formData.service || 'Website Development',
+        message: trimmedMessage,
+        source: 'contact',
+      });
       setIsSubmitted(true);
-    }, 400);
+    } catch (err) {
+      console.error('Failed to submit contact message:', err);
+      setFormError(
+        'Could not send your message right now. Please try again or reach out via WhatsApp or direct email.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getMailtoLink = () => {
@@ -217,9 +233,9 @@ export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
                   <Check className="w-8 h-8" />
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-2xl font-bold text-[#102A56]">Message Prepared, {formData.name.slice(0, 40)}!</h3>
+                  <h3 className="text-2xl font-bold text-[#102A56]">Message Sent, {formData.name.slice(0, 40)}!</h3>
                   <p className="text-sm text-slate-600 max-w-md mx-auto">
-                    Your inquiry has been compiled safely without transmitting credentials across insecure channels. Click below to launch your email client or connect via WhatsApp.
+                    Thank you! Your inquiry has been delivered directly to Pradeep. You can also follow up instantly via email or WhatsApp below.
                   </p>
                 </div>
 
@@ -317,7 +333,7 @@ export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
                     onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                     className="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm text-[#102A56] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/30 focus:border-[#0EA5E9] transition-all cursor-pointer"
                   >
-                    {SERVICES.map((s) => (
+                    {services.map((s) => (
                       <option key={s.id} value={s.title}>
                         {s.title}
                       </option>
@@ -351,7 +367,10 @@ export const Contact: React.FC<ContactProps> = ({ selectedService = '' }) => {
                     className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#102A56] via-[#163870] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-70 active:scale-98"
                   >
                     {isSubmitting ? (
-                      <span>Preparing Inquiry...</span>
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending Message...</span>
+                      </>
                     ) : (
                       <>
                         <span>Submit Project Message</span>

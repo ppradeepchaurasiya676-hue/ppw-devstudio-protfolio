@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { X, Sparkles, Send, Check, MessageSquare } from 'lucide-react';
-import { BRAND_INFO, SERVICES } from '../data/portfolioData';
+import { X, Sparkles, Send, Check, MessageSquare, Loader2 } from 'lucide-react';
+import { usePortfolioData } from '../context/PortfolioDataContext';
+import { submitMessage } from '../lib/firestoreService';
 
 interface HireMeModalProps {
   isOpen: boolean;
@@ -8,21 +9,23 @@ interface HireMeModalProps {
 }
 
 export const HireMeModal: React.FC<HireMeModalProps> = ({ isOpen, onClose }) => {
+  const { services } = usePortfolioData();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     projectType: 'Website Development',
     timeline: 'Within 2-4 weeks',
-    budget: '$500 - $1,500',
+    budget: 'Standard Project',
     description: '',
   });
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -35,14 +38,30 @@ export const HireMeModal: React.FC<HireMeModalProps> = ({ isOpen, onClose }) => 
       return;
     }
 
-    // Basic email format validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
       setError('Please provide a valid email address.');
       return;
     }
 
-    setSubmitted(true);
+    setIsSubmitting(true);
+    try {
+      await submitMessage({
+        name: trimmedName,
+        email: trimmedEmail,
+        service: formData.projectType || 'Website Development',
+        message: trimmedDesc,
+        source: 'hire_me',
+        timeline: formData.timeline,
+        budget: formData.budget,
+      });
+      setSubmitted(true);
+    } catch (err) {
+      console.error('Failed to submit Hire Me request:', err);
+      setError('Could not submit your request right now. Please try again or use WhatsApp.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const getWhatsAppLink = () => {
@@ -87,9 +106,9 @@ export const HireMeModal: React.FC<HireMeModalProps> = ({ isOpen, onClose }) => 
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
                 <Check className="w-7 h-7" />
               </div>
-              <h4 className="text-xl font-bold text-[#102A56]">Inquiry Prepared!</h4>
+              <h4 className="text-xl font-bold text-[#102A56]">Request Received!</h4>
               <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
-                Thank you, {formData.name.slice(0, 40)}. You can connect directly with Pradeep via WhatsApp or email.
+                Thank you, {formData.name.slice(0, 40)}. Your project request has been sent to Pradeep. You can also chat immediately on WhatsApp.
               </p>
               <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a
@@ -145,7 +164,7 @@ export const HireMeModal: React.FC<HireMeModalProps> = ({ isOpen, onClose }) => 
                   onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-[#102A56] focus:outline-none focus:ring-2 focus:ring-[#0EA5E9]/30 focus:border-[#0EA5E9]"
                 >
-                  {SERVICES.map((s) => (
+                  {services.map((s) => (
                     <option key={s.id} value={s.title}>
                       {s.title}
                     </option>
@@ -198,10 +217,20 @@ export const HireMeModal: React.FC<HireMeModalProps> = ({ isOpen, onClose }) => 
               <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
                 <button
                   type="submit"
-                  className="w-full sm:flex-1 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#102A56] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                  disabled={isSubmitting}
+                  className="w-full sm:flex-1 py-3 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#102A56] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-70"
                 >
-                  <span>Submit Project Request</span>
-                  <Send className="w-3.5 h-3.5" />
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Submitting...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Submit Project Request</span>
+                      <Send className="w-3.5 h-3.5" />
+                    </>
+                  )}
                 </button>
                 <a
                   href={getWhatsAppLink()}

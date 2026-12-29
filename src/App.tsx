@@ -16,6 +16,9 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { PhotoUploadModal, PhotoAdjustments } from './components/PhotoUploadModal';
 import { HireMeModal } from './components/HireMeModal';
+import { AdminPanel } from './components/AdminPanel';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import { defaultPortrait } from './data/portfolioData';
 import { PageId } from './types';
 import { Analytics } from '@vercel/analytics/react';
@@ -32,6 +35,7 @@ const VALID_PAGES: PageId[] = [
   'projects',
   'satisfaction',
   'contact',
+  'admin',
 ];
 
 const PAGE_TITLES: Record<PageId, string> = {
@@ -43,19 +47,24 @@ const PAGE_TITLES: Record<PageId, string> = {
   projects: 'Featured Projects | PPW DevStudio',
   satisfaction: 'Client Satisfaction | PPW DevStudio',
   contact: 'Contact | PPW DevStudio',
+  admin: 'Admin Panel | PPW DevStudio',
 };
 
-function parsePageFromHash(hash: string): PageId {
-  const cleaned = hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
+function parsePageFromLocation(): PageId {
+  const pathname = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  if (pathname === '/admin') {
+    return 'admin';
+  }
+  const cleaned = window.location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
   if (VALID_PAGES.includes(cleaned as PageId)) {
     return cleaned as PageId;
   }
   return 'home';
 }
 
-export default function App() {
+function PortfolioApp() {
   const [currentPage, setCurrentPage] = useState<PageId>(() =>
-    parsePageFromHash(window.location.hash)
+    parsePageFromLocation()
   );
   const [portraitUrl, setPortraitUrl] = useState<string>(defaultPortrait);
   const [isCustomPhoto, setIsCustomPhoto] = useState<boolean>(false);
@@ -70,15 +79,19 @@ export default function App() {
   const [selectedService, setSelectedService] = useState<string>('Website Development');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  // Keep page state synced with browser Back/Forward and hash changes
+  // Keep page state synced with browser Back/Forward, pathname, and hash changes
   useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentPage(parsePageFromHash(window.location.hash));
+    const handleLocationChange = () => {
+      setCurrentPage(parsePageFromLocation());
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener('popstate', handleLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener('popstate', handleLocationChange);
+    };
   }, []);
 
   // Update browser tab title for the active page
@@ -87,10 +100,20 @@ export default function App() {
   }, [currentPage]);
 
   const navigateTo = useCallback((page: PageId) => {
-    const targetHash = page === 'home' ? '#/' : `#/${page}`;
     setCurrentPage(page);
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    if (page === 'admin') {
+      if (window.location.pathname.replace(/\/+$/, '').toLowerCase() !== '/admin') {
+        window.history.pushState(null, '', '/admin');
+      }
+    } else {
+      const targetHash = page === 'home' ? '#/' : `#/${page}`;
+      const isCurrentlyAdminPath =
+        window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin';
+      if (isCurrentlyAdminPath) {
+        window.history.pushState(null, '', `/${targetHash}`);
+      } else if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -192,6 +215,10 @@ export default function App() {
     }
   };
 
+  if (currentPage === 'admin') {
+    return <AdminPanel onNavigate={navigateTo} />;
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#102A56] font-['Plus_Jakarta_Sans',sans-serif] relative selection:bg-[#0EA5E9]/20 selection:text-[#102A56]">
       {/* Top Notification Toast */}
@@ -237,5 +264,15 @@ export default function App() {
       {/* Vercel Web Analytics */}
       <Analytics />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <PortfolioDataProvider>
+        <PortfolioApp />
+      </PortfolioDataProvider>
+    </ErrorBoundary>
   );
 }

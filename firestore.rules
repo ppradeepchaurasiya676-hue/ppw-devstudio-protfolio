@@ -1,0 +1,322 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Reusable Primitives ----------
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'ppradeepchaurasiya676@gmail.com';
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidStringArray(arr, maxItems) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 200));
+    }
+
+    function isValidUrlOrEmpty(val) {
+      return val is string
+        && val.size() <= 500
+        && (val == '' || val.matches('^https?://[^\\s]+$'));
+    }
+
+    function isValidThumbnail(val) {
+      return val is string
+        && val.size() <= 1000
+        && (val == '' || val.matches('^https?://[^\\s]+$') || val.matches('^preset:[a-zA-Z0-9_\\-]+$'));
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 150
+        && val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // ---------- Entity Validation Blueprints ----------
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'name',
+          'tagline',
+          'category',
+          'description',
+          'longDescription',
+          'thumbnail',
+          'technologies',
+          'liveDemoUrl',
+          'client',
+          'year',
+          'status',
+          'highlights',
+          'order',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'tagline',
+          'category',
+          'designTheme',
+          'description',
+          'longDescription',
+          'thumbnail',
+          'technologies',
+          'liveDemoUrl',
+          'client',
+          'year',
+          'status',
+          'highlights',
+          'order',
+          'isLiveUrlPending',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.tagline is string && data.tagline.size() <= 180
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && isValidOptionalString(data, 'designTheme', 200)
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 600
+        && data.longDescription is string && data.longDescription.size() <= 2500
+        && isValidThumbnail(data.thumbnail)
+        && isValidStringArray(data.technologies, 12)
+        && isValidUrlOrEmpty(data.liveDemoUrl)
+        && data.client is string && data.client.size() >= 1 && data.client.size() <= 120
+        && data.year is string && data.year.size() >= 1 && data.year.size() <= 10
+        && data.status is string && data.status.size() >= 1 && data.status.size() <= 40
+        && isValidStringArray(data.highlights, 12)
+        && data.order is int && data.order >= 0 && data.order <= 1000
+        && isValidOptionalBool(data, 'isLiveUrlPending')
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'title',
+          'shortDesc',
+          'fullDesc',
+          'iconName',
+          'deliverables',
+          'order',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title',
+          'shortDesc',
+          'fullDesc',
+          'iconName',
+          'deliverables',
+          'order',
+          'authorId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.shortDesc is string && data.shortDesc.size() >= 1 && data.shortDesc.size() <= 400
+        && data.fullDesc is string && data.fullDesc.size() <= 2000
+        && data.iconName is string && data.iconName.size() <= 40
+        && data.iconName in [
+          'Code2', 'Layout', 'Sparkles', 'BarChart3',
+          'Globe', 'Smartphone', 'Database', 'Rocket',
+          'Shield', 'Cpu', 'Palette', 'Layers'
+        ]
+        && isValidStringArray(data.deliverables, 12)
+        && data.order is int && data.order >= 0 && data.order <= 1000
+        && isValidId(data.authorId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'name',
+          'email',
+          'service',
+          'message',
+          'source',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'email',
+          'service',
+          'message',
+          'source',
+          'timeline',
+          'budget',
+          'status',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && isValidEmail(data.email)
+        && data['service'] is string && data['service'].size() >= 1 && data['service'].size() <= 120
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 3000
+        && data.source is string && data.source.size() <= 20
+        && data.source in ['contact', 'hire_me']
+        && isValidOptionalString(data, 'timeline', 80)
+        && isValidOptionalString(data, 'budget', 80)
+        && data.status is string && data.status.size() <= 20
+        && data.status in ['new', 'read', 'replied']
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    // ---------- Collection Rules ----------
+
+    // Projects: Public catalog (non-PII), verified admin-only mutations
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.order >= 0 && resource.data.order <= 1000;
+
+      allow create: if isSignedIn()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isValidProject(incoming())
+        && isSignedIn()
+        && isValidId(projectId)
+        && isAdmin()
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'tagline',
+          'category',
+          'designTheme',
+          'description',
+          'longDescription',
+          'thumbnail',
+          'technologies',
+          'liveDemoUrl',
+          'client',
+          'year',
+          'status',
+          'highlights',
+          'order',
+          'isLiveUrlPending',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && isValidId(projectId)
+        && isAdmin();
+    }
+
+    // Services: Public catalog (non-PII), verified admin-only mutations
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if resource.data.order >= 0 && resource.data.order <= 1000;
+
+      allow create: if isSignedIn()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isValidService(incoming())
+        && isSignedIn()
+        && isValidId(serviceId)
+        && isAdmin()
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'shortDesc',
+          'fullDesc',
+          'iconName',
+          'deliverables',
+          'order',
+          'updatedAt'
+        ]);
+
+      allow delete: if isSignedIn()
+        && isValidId(serviceId)
+        && isAdmin();
+    }
+
+    // Contact & Hire Me Messages: Public create-only (PII isolated), verified admin-only read/triage/delete
+    match /messages/{messageId} {
+      allow get: if isSignedIn()
+        && isValidId(messageId)
+        && isAdmin();
+
+      allow list: if isSignedIn()
+        && isAdmin()
+        && resource.data.status in ['new', 'read', 'replied'];
+
+      allow create: if isValidId(messageId)
+        && isValidMessage(incoming())
+        && incoming().status == 'new'
+        && incoming().createdAt == request.time
+        && !('updatedAt' in incoming());
+
+      allow update: if isValidMessage(incoming())
+        && isSignedIn()
+        && isValidId(messageId)
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().name == existing().name
+        && incoming().email == existing().email
+        && incoming()['service'] == existing()['service']
+        && incoming().message == existing().message
+        && incoming().source == existing().source
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isSignedIn()
+        && isValidId(messageId)
+        && isAdmin();
+    }
+  }
+}

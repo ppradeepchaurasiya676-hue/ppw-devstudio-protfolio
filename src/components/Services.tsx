@@ -1,6 +1,22 @@
 import React from 'react';
-import { Code2, Layout, Sparkles, BarChart3, ArrowRight, Check } from 'lucide-react';
-import { SERVICES } from '../data/portfolioData';
+import {
+  Code2,
+  Layout,
+  Sparkles,
+  BarChart3,
+  Globe,
+  Smartphone,
+  Database,
+  Rocket,
+  Shield,
+  Cpu,
+  Palette,
+  Layers,
+  ArrowRight,
+  Check,
+  Loader2,
+} from 'lucide-react';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 import { PageId } from '../types';
 
@@ -10,6 +26,8 @@ interface ServicesProps {
 }
 
 export const Services: React.FC<ServicesProps> = ({ onSelectService, onNavigate }) => {
+  const { services, isLoadingCatalog } = usePortfolioData();
+
   const getIcon = (name: string) => {
     switch (name) {
       case 'Code2':
@@ -20,6 +38,22 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService, onNavigate 
         return <Sparkles className="w-6 h-6" />;
       case 'BarChart3':
         return <BarChart3 className="w-6 h-6" />;
+      case 'Globe':
+        return <Globe className="w-6 h-6" />;
+      case 'Smartphone':
+        return <Smartphone className="w-6 h-6" />;
+      case 'Database':
+        return <Database className="w-6 h-6" />;
+      case 'Rocket':
+        return <Rocket className="w-6 h-6" />;
+      case 'Shield':
+        return <Shield className="w-6 h-6" />;
+      case 'Cpu':
+        return <Cpu className="w-6 h-6" />;
+      case 'Palette':
+        return <Palette className="w-6 h-6" />;
+      case 'Layers':
+        return <Layers className="w-6 h-6" />;
       default:
         return <Code2 className="w-6 h-6" />;
     }
@@ -55,9 +89,15 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService, onNavigate 
           </p>
         </div>
 
-        {/* 4 Premium Service Cards */}
+        {/* Service Cards */}
+        {isLoadingCatalog && services.length === 0 ? (
+          <div className="py-16 flex items-center justify-center gap-2 text-sm text-slate-500">
+            <Loader2 className="w-5 h-5 animate-spin text-[#0EA5E9]" />
+            <span>Loading services...</span>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {SERVICES.map((service, index) => {
+          {services.map((service, index) => {
             return (
               <div
                 key={service.id}
@@ -115,6 +155,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService, onNavigate 
             );
           })}
         </div>
+        )}
 
         {/* Bottom Guarantee Banner */}
         <div className="mt-14 max-w-4xl mx-auto p-6 sm:p-7 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">

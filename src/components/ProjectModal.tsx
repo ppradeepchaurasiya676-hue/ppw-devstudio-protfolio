@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, ExternalLink, Monitor, Tablet, Smartphone, Check, Sparkles, Calendar, User, Tag } from 'lucide-react';
 import { Project } from '../types';
+import { resolveProjectThumbnail } from '../lib/projectThumbnails';
 
 interface ProjectModalProps {
   project: Project | null;
@@ -18,6 +19,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
   const [deviceView, setDeviceView] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
 
   if (!isOpen || !project) return null;
+
+  const thumbnailSrc = resolveProjectThumbnail(project.thumbnail);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-md animate-in fade-in duration-200">
@@ -118,11 +121,18 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({
 
                 {/* Screenshot / Mockup Image */}
                 <div className="relative aspect-video w-full overflow-hidden bg-slate-900 group">
-                  <img
-                    src={project.thumbnail}
-                    alt={project.name}
-                    className="w-full h-full object-cover object-top"
-                  />
+                  {thumbnailSrc ? (
+                    <img
+                      src={thumbnailSrc}
+                      alt={project.name}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
+                      Preview image unavailable
+                    </div>
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
                     <span className="text-xs text-white/90">
                       High-fidelity responsive UI engineered by PPW DevStudio

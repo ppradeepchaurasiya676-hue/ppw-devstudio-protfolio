@@ -6,7 +6,8 @@ export type PageId =
   | 'experience'
   | 'projects'
   | 'satisfaction'
-  | 'contact';
+  | 'contact'
+  | 'admin';
 
 export interface Project {
   id: string;
@@ -24,15 +25,56 @@ export interface Project {
   status: 'Live' | 'Featured' | 'Live & Operational' | string;
   designTheme?: string;
   isLiveUrlPending?: boolean;
+  order?: number;
+  authorId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
 }
+
+export const SERVICE_ICON_OPTIONS = [
+  'Code2',
+  'Layout',
+  'Sparkles',
+  'BarChart3',
+  'Globe',
+  'Smartphone',
+  'Database',
+  'Rocket',
+  'Shield',
+  'Cpu',
+  'Palette',
+  'Layers',
+] as const;
+
+export type ServiceIconName = (typeof SERVICE_ICON_OPTIONS)[number];
 
 export interface Service {
   id: string;
   title: string;
   shortDesc: string;
   fullDesc: string;
-  iconName: string;
+  iconName: ServiceIconName | string;
   deliverables: string[];
+  order?: number;
+  authorId?: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export type MessageStatus = 'new' | 'read' | 'replied';
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  service: string;
+  message: string;
+  source: 'contact' | 'hire_me';
+  timeline?: string;
+  budget?: string;
+  status: MessageStatus;
+  createdAt?: Date | null;
+  updatedAt?: Date | null;
 }
 
 export interface SkillItem {
