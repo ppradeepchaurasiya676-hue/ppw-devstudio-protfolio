@@ -5,6 +5,7 @@ import hotelKdissonThumb from '../assets/images/projects/hotel-kdisson.jpg';
 import hotelKuberKaimurThumb from '../assets/images/projects/hotel-kuber-kaimur-lazeez.jpg';
 import shardaPalaceThumb from '../assets/images/projects/sharda-palace.jpg';
 import mauryaRestaurantThumb from '../assets/images/maurya_family_restaurant_preview_1792855393605.jpg';
+import aurevianAcademyThumb from '../assets/images/aurevian_crestwood_academy_preview_1798531571625.jpg';
 import pradeepProfilePhoto from '../assets/images/regenerated_image_1792427492884.jpg';
 
 export const defaultPortrait = pradeepProfilePhoto;
@@ -269,6 +270,28 @@ export const PROJECTS: Project[] = [
       'Instant table reservation & date selection widget',
       'One-tap WhatsApp ordering & direct call integration',
       'Mobile-optimized responsive design with fast loading assets'
+    ]
+  },
+  {
+    id: 'aurevian-crestwood-academy',
+    name: 'Aurevian Crestwood Academy',
+    tagline: 'Modern Academic & Educational Institution Website',
+    category: 'Education & Academy Website',
+    designTheme: 'Deep navy, crisp white, and refined gold academic theme',
+    description: 'A modern, responsive educational website designed for Aurevian Crestwood Academy, featuring academic programs, admissions information, and institutional details.',
+    longDescription: 'A clean, trustworthy educational website built for Aurevian Crestwood Academy. Designed with a balanced hierarchy to present academic programs, campus information, admissions pathways, and direct contact options smoothly across desktop and mobile devices.',
+    thumbnail: aurevianAcademyThumb,
+    technologies: ['React', 'CSS', 'JavaScript', 'Responsive Design'],
+    liveDemoUrl: 'https://aurevian-crestwood-academy.vercel.app/',
+    client: 'Aurevian Crestwood Academy',
+    year: '2026',
+    status: 'Live & Operational',
+    isLiveUrlPending: false,
+    highlights: [
+      'Clean academic layout with structured program sections',
+      'Admissions inquiry and direct contact navigation',
+      'Responsive design optimized for mobile, tablet, and desktop',
+      'Fast static deployment hosted on Vercel'
     ]
   }
 ];
