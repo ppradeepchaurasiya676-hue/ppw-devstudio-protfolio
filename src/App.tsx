@@ -19,6 +19,7 @@ import { HireMeModal } from './components/HireMeModal';
 import { AdminPanel } from './components/AdminPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallPopup } from './components/PWAInstallPopup';
 import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import { defaultPortrait } from './data/portfolioData';
 import { PageId } from './types';
@@ -261,6 +262,9 @@ function PortfolioApp() {
         isOpen={isHireMeModalOpen}
         onClose={() => setIsHireMeModalOpen(false)}
       />
+
+      {/* PWA Install Popup Modal */}
+      <PWAInstallPopup />
 
       {/* Offline Connectivity Indicator */}
       <OfflineIndicator />
