@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowUpRight, Sparkles } from 'lucide-react';
 import { BRAND_INFO } from '../data/portfolioData';
 import { PageId } from '../types';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface NavbarProps {
   currentPage: PageId;
@@ -103,8 +104,9 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, onOpenH
             })}
           </nav>
 
-          {/* Action Button: Hire Me */}
-          <div className="hidden lg:flex items-center gap-4">
+          {/* Action Buttons: Install App & Hire Me */}
+          <div className="hidden lg:flex items-center gap-2.5">
+            <PWAInstallButton />
             <button
               onClick={onOpenHireMe}
               className="group relative inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-[#102A56] to-[#0EA5E9] hover:from-[#0c2246] hover:to-[#0284c7] shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer active:scale-98"
@@ -152,7 +154,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, onOpenH
                 {link.name}
               </a>
             ))}
-            <div className="pt-3 border-t border-slate-100">
+            <div className="pt-3 border-t border-slate-100 space-y-2">
+              <PWAInstallButton fullWidth onActionComplete={() => setMobileMenuOpen(false)} />
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);

@@ -16,9 +16,9 @@ import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { PhotoUploadModal, PhotoAdjustments } from './components/PhotoUploadModal';
 import { HireMeModal } from './components/HireMeModal';
-import { AppDownloadModal } from './components/AppDownloadModal';
 import { AdminPanel } from './components/AdminPanel';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PortfolioDataProvider } from './context/PortfolioDataContext';
 import { defaultPortrait } from './data/portfolioData';
 import { PageId } from './types';
@@ -262,8 +262,8 @@ function PortfolioApp() {
         onClose={() => setIsHireMeModalOpen(false)}
       />
 
-      {/* App Download Popup Modal & Floating Button */}
-      <AppDownloadModal />
+      {/* Offline Connectivity Indicator */}
+      <OfflineIndicator />
 
       {/* Vercel Web Analytics */}
       <Analytics />
