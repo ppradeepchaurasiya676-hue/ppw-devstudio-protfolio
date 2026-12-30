@@ -87,10 +87,10 @@ export const AppDownloadModal: React.FC = () => {
             exit={{ opacity: 0, y: 12, scale: 0.92 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
             className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0284c7] to-[#0EA5E9] hover:from-[#0369a1] hover:to-[#0284c7] text-white font-semibold text-xs sm:text-sm px-4 py-3 shadow-lg shadow-sky-900/20 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer ring-2 ring-white"
-            aria-label="Open Download App popup"
+            aria-label="Open Get App popup"
           >
             <Download className="w-4 h-4 shrink-0" />
-            <span>Download App</span>
+            <span>Get App</span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -177,7 +177,7 @@ export const AppDownloadModal: React.FC = () => {
                       className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0EA5E9] hover:from-[#0369a1] hover:to-[#0284c7] text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                     >
                       <Download className="w-5 h-5" />
-                      <span>Download App</span>
+                      <span>Get App</span>
                     </a>
                   ) : (
                     <button
@@ -186,7 +186,7 @@ export const AppDownloadModal: React.FC = () => {
                       className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#0284c7] to-[#0EA5E9] hover:from-[#0369a1] hover:to-[#0284c7] text-white font-bold text-sm sm:text-base shadow-lg shadow-sky-500/25 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer"
                     >
                       <Download className="w-5 h-5" />
-                      <span>Download App</span>
+                      <span>Get App</span>
                     </button>
                   )}
 
