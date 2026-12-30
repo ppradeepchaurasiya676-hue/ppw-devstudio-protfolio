@@ -118,9 +118,10 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, onOpenH
 
           {/* Mobile Menu Toggle Button */}
           <div className="flex lg:hidden items-center gap-2">
+            <PWAInstallButton iconOnly />
             <button
               onClick={onOpenHireMe}
-              className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[#0EA5E9] shadow-xs mr-1"
+              className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[#0EA5E9] shadow-xs"
             >
               Hire Me
             </button>
